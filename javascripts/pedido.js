@@ -93,7 +93,7 @@ const pedido = order.map(item => ({
     entrega: item.entrega,
     sku_cliente: sku_cliente,
     parent: item.parent,
-    sku: `${item.parent}-${item.sku}`,
+    sku: item.sku || `${item.parent}-${item.sku}`,
     quantidade: item.quantidade,
     valor_unit: item.valor,
     situacao: "AGUARDANDO APROVAÇÃO"

@@ -83,9 +83,20 @@ async function carregarGrade(produto) {
 
     const grade = [...(variacoesPorParent.get(String(produto)) || [])];
 
-    gradeContainer.textContent = grade.length
-      ? grade.join(", ")
-      : "Nenhuma variação encontrada.";
+    if (!grade.length) {
+      gradeContainer.textContent = "Nenhuma variação encontrada.";
+      return;
+    }
+
+    gradeContainer.textContent = "";
+    grade.forEach(variacao => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.classList.add("add-to-cart-btn");
+      botao.dataset.variation = variacao;
+      botao.textContent = `+ Add ${variacao}`;
+      gradeContainer.appendChild(botao);
+    });
   } catch (error) {
     console.error("Erro ao carregar a grade do produto:", error);
     gradeContainer.textContent = "Não foi possível carregar as variações.";
@@ -126,7 +137,6 @@ function carregarImagem(elementId, imgSrc) {
 }
 
 function handleAddToCart(event) {
-  const parentElement = event.target.parentElement;
   const nome = document.getElementById("nome").textContent;
   const emissao = new Date().toISOString().slice(0, 10);
   let entrega = new Date();
@@ -138,6 +148,12 @@ function handleAddToCart(event) {
   const parent = document
     .getElementById("produtoSelecionado")
     .textContent.replace("Parent: ", "");
+  const variacao = event.target.dataset.variation;
+
+  if (!variacao) {
+    console.error("Não foi possível identificar a variação do produto.");
+    return;
+  }
 
   const valor = parseFloat(precoText.replace("Por: R$", "").replace(",", ".").trim());
 
@@ -147,14 +163,17 @@ function handleAddToCart(event) {
   }
 
   const imagem = document.getElementById("imagemProduto").getAttribute("src");
+  const sku = `${parent}-${variacao}`;
 
-  add_to_cart({ imagem, nome, valor, quantidade: 1, sku_cliente, emissao, entrega, parent });
+  add_to_cart({ imagem, nome, variacao, valor, quantidade: 1, sku_cliente, emissao, entrega, parent, sku });
   updateCartCounter();
 }
 
 function add_to_cart(product) {
   let cart = JSON.parse(localStorage.getItem("cart")) || [];
-  const existingProductIndex = cart.findIndex((item) => item.nome === product.nome);
+  const existingProductIndex = cart.findIndex((item) =>
+    product.sku ? item.sku === product.sku : !item.sku && item.nome === product.nome
+  );
 
   if (existingProductIndex >= 0) {
     cart[existingProductIndex].quantidade += 1;
@@ -203,7 +222,9 @@ function renderCartItems() {
     row.appendChild(imagemColuna);
 
     const nomeColuna = document.createElement("td");
-    nomeColuna.textContent = item.nome;
+    nomeColuna.textContent = item.variacao
+      ? `${item.nome} - ${item.variacao}`
+      : item.nome;
     row.appendChild(nomeColuna);
 
     const valorColuna = document.createElement("td");

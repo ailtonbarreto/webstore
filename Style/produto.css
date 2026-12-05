@@ -394,13 +394,20 @@ input[type="number"]::-webkit-inner-spin-button {
 
 
 .grade-tamanhos {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
     color: var(--cor-bg);
     padding: 0.5vw;
     font-size: 1vw;
     border-radius: 1rem;
     margin-top: 0.5vw;
-    background-color: var(--cor-btn-addToCard);
+}
+
+.grade-tamanhos .add-to-cart-btn {
+    width: auto;
+    padding: 0.5rem 1rem;
 }
 
 #produtoSelecionado {
